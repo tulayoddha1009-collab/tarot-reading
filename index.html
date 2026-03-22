@@ -35,33 +35,17 @@
     .message-text { font-size: 14px; line-height: 1.6; color: #ddd; }
     .show { opacity: 1 !important; }
 
-
     #reset-container {
-      margin-top: 40px;
-      text-align: center;
-      opacity: 0;
-      transition: opacity 1s ease;
-      pointer-events: none; /* 最初は触れないように */
+      margin-top: 40px; text-align: center; opacity: 0; transition: opacity 1s ease; pointer-events: none;
+      margin-bottom: 50px; /* 下に余白を確保 */
     }
     .reset-button {
-      background: none;
-      border: 1px solid #d4af37;
-      color: #d4af37;
-      padding: 10px 30px;
-      font-family: inherit;
-      cursor: pointer;
-      font-size: 14px;
-      letter-spacing: 3px;
-      border-radius: 20px;
-      transition: all 0.3s;
+      background: none; border: 1px solid #d4af37; color: #d4af37; padding: 10px 30px;
+      font-family: inherit; cursor: pointer; font-size: 14px; letter-spacing: 3px;
+      border-radius: 20px; transition: all 0.3s;
     }
-    .reset-button:active {
-      background: #d4af37;
-      color: #1a1a2e;
-    }
+    .reset-button:active { background: #d4af37; color: #1a1a2e; }
     .visible { opacity: 1 !important; pointer-events: auto !important; }
-
-
   </style>
   <title>Tarot Three Card Reading</title>
 </head>
@@ -80,10 +64,9 @@
     <div class="message-text" id="m-text"></div>
   </div>
 
-  </div>
-
-<div id="reset-container">
+  <div id="reset-container">
     <button class="reset-button" onclick="resetSpread()">新たなる啓示を</button>
+  </div>
 
   <script>
     const tarotData = ["愚者", "魔術師", "女教皇", "女帝", "皇帝", "教皇", "恋人", "戦車", "正義", "隠者", "運命の輪", "力", "吊るされた男", "死神", "節制", "悪魔", "塔", "星", "月", "太陽", "審判", "世界"];
@@ -100,7 +83,7 @@
       8: { "過去": { upright: "公平な判断でバランスを保ってきました。", reversed: "不公平な扱いに悩んだ時期がありました。" }, "現在": { upright: "冷静な判断が求められています。", reversed: "不当な評価を受けるかも。誠実さを貫いて。" }, "未来": { upright: "納得のいく結論が出ます。", reversed: "均衡を失い、不利な条件が出る恐れ。" } },
       9: { "過去": { upright: "内省することで自分を探求していました。", reversed: "孤独に閉じこもり独りよがりな面が。" }, "現在": { upright: "答えは自分の中にあります。", reversed: "内省が行き過ぎて現実逃避に注意。" }, "未来": { upright: "進むべき進路が明確になります。", reversed: "迷いが深まる暗示。信頼できる人に相談を。" } },
       10: { "過去": { upright: "大きな転機で状況が激変しました。", reversed: "運命のいたずらに翻弄された時期が。" }, "現在": { upright: "チャンスが巡っています。波に乗って。", reversed: "今は逆風。嵐が過ぎ去るのを待ちましょう。" }, "未来": { upright: "幸運な出来事が舞い込みます。", reversed: "予期せぬトラブルの予感。変化に備えて。" } },
-      11: { "過去": { upright: "忍耐強く困難を克服してきました。", reversed: "無力感に苛まれて諦めたことがありました。" }, "現在": { upright: "愛を持って向き合うことが解決の鍵です。", reversed: "自信喪失気味。まずは自分を労わって。" }, "未来": { upright: "大きな壁を乗り越え、強さを得ます。", reversed: "弱さに負けるかも。ありのままを受け入れて。" } },
+      11: { "過去": { upright: "忍耐強く困難を克服してきました。", reversed: "無力感に苛まれて諦めたことががありました。" }, "現在": { upright: "愛を持って向き合うことが解決の鍵です。", reversed: "自信喪失気味。まずは自分を労わって。" }, "未来": { upright: "大きな壁を乗り越え、強さを得ます。", reversed: "弱さに負けるかも。ありのままを受け入れて。" } },
       12: { "過去": { upright: "視点を変える大切さを学んだ時期でした。", reversed: "無意味な犠牲に固執し続けていました。" }, "現在": { upright: "今は忍耐。動かないことで見えます。", reversed: "徒労感の時。執着を捨て視点を変えて。" }, "未来": { upright: "苦労が報われ、悟りを得るでしょう。", reversed: "報われない結果。その犠牲は必要か再考を。" } },
       13: { "過去": { upright: "潔く手放した経験がありました。", reversed: "終わるべきものに執着していました。" }, "現在": { upright: "執着を捨てれば新しい種が芽吹きます。", reversed: "変化を恐れ、古いパターンから抜け出せません。" }, "未来": { upright: "大きな再生が始まります。", reversed: "リセットしきれずモヤモヤが続くかも。" } },
       14: { "過去": { upright: "状況をうまく調和させていました。", reversed: "不摂生や不和に悩まされた時期でした。" }, "現在": { upright: "バランス感覚が重要。流れに任せて。", reversed: "消耗が激しい時。自分を失わないで。" }, "未来": { upright: "心身の調和が取れた日々が続きます。", reversed: "意見がまとまらず、混乱する予感。" } },
@@ -132,11 +115,11 @@
         if (isRev) { inner.classList.add('upside-down'); inner.classList.add('is-flipped'); } else { inner.classList.add('is-flipped'); }
       }
       displayMessage(cardResults[idx]);
-      checkAllCardsRevealed(); // これを追加！
+      checkAllCardsRevealed();
     }
 
-
     function applySpecialEffect(num) {
+      if (num === null) { document.body.style.backgroundColor = "#1a1a2e"; document.body.style.boxShadow = "none"; return; }
       const effect = specialEffects[num];
       if (!effect) { document.body.style.backgroundColor = "#1a1a2e"; document.body.style.boxShadow = "none"; return; }
       document.body.style.transition = "background-color 2s ease";
@@ -160,29 +143,21 @@
     }
 
     function resetSpread() {
-      // 1. データを初期化
       cardResults = [null, null, null];
       setupDecks();
-
-      // 2. 表示を戻す
       document.querySelectorAll('.card-inner').forEach(inner => {
         inner.classList.remove('is-flipped', 'upside-down');
       });
-
-      // 3. メッセージとボタンを隠す
       document.getElementById('message-area').classList.remove('show');
       document.getElementById('reset-container').classList.remove('visible');
-
-      // 4. 背景色を戻す
       applySpecialEffect(null);
     }
 
-    // 3枚すべてめくったかチェックする関数を revealCard の中に追加
     function checkAllCardsRevealed() {
       if (cardResults.every(res => res !== null)) {
         setTimeout(() => {
           document.getElementById('reset-container').classList.add('visible');
-        }, 1500); // 最後のメッセージが出た後にふわっと出す
+        }, 1500);
       }
     }
 
