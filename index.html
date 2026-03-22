@@ -34,6 +34,34 @@
     .message-title { color: #f1c40f; font-weight: bold; margin-bottom: 10px; font-size: 16px; }
     .message-text { font-size: 14px; line-height: 1.6; color: #ddd; }
     .show { opacity: 1 !important; }
+
+
+    #reset-container {
+      margin-top: 40px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 1s ease;
+      pointer-events: none; /* 最初は触れないように */
+    }
+    .reset-button {
+      background: none;
+      border: 1px solid #d4af37;
+      color: #d4af37;
+      padding: 10px 30px;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 14px;
+      letter-spacing: 3px;
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+    .reset-button:active {
+      background: #d4af37;
+      color: #1a1a2e;
+    }
+    .visible { opacity: 1 !important; pointer-events: auto !important; }
+
+
   </style>
   <title>Tarot Three Card Reading</title>
 </head>
@@ -51,6 +79,11 @@
     <div class="message-title" id="m-title"></div>
     <div class="message-text" id="m-text"></div>
   </div>
+
+  </div>
+
+<div id="reset-container">
+    <button class="reset-button" onclick="resetSpread()">新たなる啓示を</button>
 
   <script>
     const tarotData = ["愚者", "魔術師", "女教皇", "女帝", "皇帝", "教皇", "恋人", "戦車", "正義", "隠者", "運命の輪", "力", "吊るされた男", "死神", "節制", "悪魔", "塔", "星", "月", "太陽", "審判", "世界"];
@@ -99,7 +132,9 @@
         if (isRev) { inner.classList.add('upside-down'); inner.classList.add('is-flipped'); } else { inner.classList.add('is-flipped'); }
       }
       displayMessage(cardResults[idx]);
+      checkAllCardsRevealed(); // これを追加！
     }
+
 
     function applySpecialEffect(num) {
       const effect = specialEffects[num];
@@ -123,6 +158,34 @@
         applySpecialEffect(result.num);
       }, 500);
     }
+
+    function resetSpread() {
+      // 1. データを初期化
+      cardResults = [null, null, null];
+      setupDecks();
+
+      // 2. 表示を戻す
+      document.querySelectorAll('.card-inner').forEach(inner => {
+        inner.classList.remove('is-flipped', 'upside-down');
+      });
+
+      // 3. メッセージとボタンを隠す
+      document.getElementById('message-area').classList.remove('show');
+      document.getElementById('reset-container').classList.remove('visible');
+
+      // 4. 背景色を戻す
+      applySpecialEffect(null);
+    }
+
+    // 3枚すべてめくったかチェックする関数を revealCard の中に追加
+    function checkAllCardsRevealed() {
+      if (cardResults.every(res => res !== null)) {
+        setTimeout(() => {
+          document.getElementById('reset-container').classList.add('visible');
+        }, 1500); // 最後のメッセージが出た後にふわっと出す
+      }
+    }
+
     setupDecks();
   </script>
 </body>
