@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: "Hiragino Mincho ProN", "serif"; padding: 20px; background-color: #1a1a2e; color: #e0e0e0; margin: 0; }
+    h1 { text-align: center; font-size: 20px; color: #f1c40f; letter-spacing: 2px; margin-bottom: 10px; }
+
+    .spread-container { display: flex; justify-content: space-around; gap: 8px; margin-top: 20px; }
+    .card-wrapper { width: 31%; text-align: center; }
+    .card-label { margin-top: 10px; font-size: 14px; color: #d4af37; font-weight: bold; }
+    .card { width: 100%; aspect-ratio: 2/3.5; perspective: 1000px; cursor: pointer; }
+    .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+    .is-flipped { transform: rotateY(180deg); }
+    .upside-down { transform: rotateY(180deg) rotateZ(180deg); }
+
+    .card-front, .card-back {
+      position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+      border-radius: 8px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; box-shadow: 0 0 15px rgba(0,0,0,0.5); border: 1px solid #d4af37; box-sizing: border-box;
+    }
+
+    .card-back { background: linear-gradient(135deg, #2c3e50 0%, #000000 100%); color: #d4af37; font-size: 20px; }
+    .card-front { background-color: #fdfcf0; color: #2c3e50; transform: rotateY(180deg); padding: 5px; text-align: center; }
+    .card-number { font-size: 10px; color: #888; }
+    .card-name { font-size: 14px; font-weight: bold; white-space: pre-wrap; }
+
+    #message-area {
+      margin-top: 30px; padding: 20px; min-height: 120px; background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px; border-top: 1px solid rgba(212, 175, 55, 0.3); text-align: center;
+      transition: opacity 0.5s ease; opacity: 0;
+    }
+    .message-title { color: #f1c40f; font-weight: bold; margin-bottom: 10px; font-size: 16px; }
+    .message-text { font-size: 14px; line-height: 1.6; color: #ddd; }
+    .show { opacity: 1 !important; }
+  </style>
+  <title>Tarot Three Card Reading</title>
+</head>
+
+<body>
+  <h1>Three Card Reading</h1>
+  
+  <div class="spread-container">
+    <div class="card-wrapper"><div class="card" onclick="revealCard(this, 0, '過去')"><div class="card-inner"><div class="card-front"><div class="card-number"></div><div class="card-name"></div></div><div class="card-back">✦</div></div></div><div class="card-label">過去</div></div>
+    <div class="card-wrapper"><div class="card" onclick="revealCard(this, 1, '現在')"><div class="card-inner"><div class="card-front"><div class="card-number"></div><div class="card-name"></div></div><div class="card-back">✦</div></div></div><div class="card-label">現在</div></div>
+    <div class="card-wrapper"><div class="card" onclick="revealCard(this, 2, '未来')"><div class="card-inner"><div class="card-front"><div class="card-number"></div><div class="card-name"></div></div><div class="card-back">✦</div></div></div><div class="card-label">未来</div></div>
+  </div>
+
+  <div id="message-area">
+    <div class="message-title" id="m-title"></div>
+    <div class="message-text" id="m-text"></div>
+  </div>
+
+  <script>
+    const tarotData = ["愚者", "魔術師", "女教皇", "女帝", "皇帝", "教皇", "恋人", "戦車", "正義", "隠者", "運命の輪", "力", "吊るされた男", "死神", "節制", "悪魔", "塔", "星", "月", "太陽", "審判", "世界"];
+
+    const tarotMeanings = {
+      0: { "過去": { upright: "自由な選択が今の土台となりました。", reversed: "無計画さが停滞を招いたかもしれません。" }, "現在": { upright: "新しい冒険の始まりです。", reversed: "軽率な判断に注意が必要です。" }, "未来": { upright: "予期せぬ可能性が広がります。", reversed: "準備不足で足元をすくわれる恐れが。" } },
+      1: { "過去": { upright: "才能を活かしてスタートさせた時期でした。", reversed: "準備不足でチャンスを逃した経験が。" }, "現在": { upright: "準備は整っています。形にする時です。", reversed: "空回りを感じるかも。基本に立ち返って。" }, "未来": { upright: "創造的なエネルギーが形になります。", reversed: "計画が中途半端に終わる暗示。" } },
+      2: { "過去": { upright: "知識や洞察を蓄えていた時期でした。", reversed: "理屈に惑わされていた時期がありました。" }, "現在": { upright: "心の声や直感に耳を傾ける時です。", reversed: "考えすぎて心の平穏を欠いていませんか？" }, "未来": { upright: "深い知恵を得ることができるでしょう。", reversed: "自分の本心がわからなくなるかも。" } },
+      3: { "過去": { upright: "愛情や豊かさに恵まれていました。", reversed: "わがままで本質を見失っていたかも。" }, "現在": { upright: "豊かさを受け取る時です。", reversed: "依存心が強まっているかも。自立を。" }, "未来": { upright: "実り多い豊かな時期がやってきます。", reversed: "実を結ぶまで時間がかかる暗示。" } },
+      4: { "過去": { upright: "安定した基盤を築いてきた結果が今です。", reversed: "独断的になりすぎて摩擦を生んだようです。" }, "現在": { upright: "リーダーシップを発揮すべき時です。", reversed: "頑固さが裏目に出る時。柔軟性を。" }, "未来": { upright: "揺るぎない立場や成果を手にします。", reversed: "計画が頓挫する可能性。協調を意識して。" } },
+      5: { "過去": { upright: "信頼できる導きがあったかもしれません。", reversed: "ルールに縛られ自由を欠いていました。" }, "現在": { upright: "社会的な正しさが鍵となります。", reversed: "狭い考えに陥っていませんか？再考を。" }, "未来": { upright: "周囲から認められる道を進めます。", reversed: "周囲の理解が得にくい時期かもしれません。" } },
+      6: { "過去": { upright: "自分の心に従った経験がありました。", reversed: "優柔不断でチャンスを逃したようです。" }, "現在": { upright: "心地よい方を選択して良い時です。", reversed: "表面的な魅力に惑わされないで。" }, "未来": { upright: "素晴らしい関係が待っています。", reversed: "気持ちが離れる暗示。誠実な対話を。" } },
+      7: { "過去": { upright: "強い意志で困難を乗り越えてきました。", reversed: "暴走して空回りしていた時期がありました。" }, "現在": { upright: "迷わず突き進むべき時です。", reversed: "今はコントロールを失いやすいので休息を。" }, "未来": { upright: "勝利を掴み取ります。加速する展開に。", reversed: "挫折の暗示。戦略を練り直して。" } },
+      8: { "過去": { upright: "公平な判断でバランスを保ってきました。", reversed: "不公平な扱いに悩んだ時期がありました。" }, "現在": { upright: "冷静な判断が求められています。", reversed: "不当な評価を受けるかも。誠実さを貫いて。" }, "未来": { upright: "納得のいく結論が出ます。", reversed: "均衡を失い、不利な条件が出る恐れ。" } },
+      9: { "過去": { upright: "内省することで自分を探求していました。", reversed: "孤独に閉じこもり独りよがりな面が。" }, "現在": { upright: "答えは自分の中にあります。", reversed: "内省が行き過ぎて現実逃避に注意。" }, "未来": { upright: "進むべき進路が明確になります。", reversed: "迷いが深まる暗示。信頼できる人に相談を。" } },
+      10: { "過去": { upright: "大きな転機で状況が激変しました。", reversed: "運命のいたずらに翻弄された時期が。" }, "現在": { upright: "チャンスが巡っています。波に乗って。", reversed: "今は逆風。嵐が過ぎ去るのを待ちましょう。" }, "未来": { upright: "幸運な出来事が舞い込みます。", reversed: "予期せぬトラブルの予感。変化に備えて。" } },
+      11: { "過去": { upright: "忍耐強く困難を克服してきました。", reversed: "無力感に苛まれて諦めたことがありました。" }, "現在": { upright: "愛を持って向き合うことが解決の鍵です。", reversed: "自信喪失気味。まずは自分を労わって。" }, "未来": { upright: "大きな壁を乗り越え、強さを得ます。", reversed: "弱さに負けるかも。ありのままを受け入れて。" } },
+      12: { "過去": { upright: "視点を変える大切さを学んだ時期でした。", reversed: "無意味な犠牲に固執し続けていました。" }, "現在": { upright: "今は忍耐。動かないことで見えます。", reversed: "徒労感の時。執着を捨て視点を変えて。" }, "未来": { upright: "苦労が報われ、悟りを得るでしょう。", reversed: "報われない結果。その犠牲は必要か再考を。" } },
+      13: { "過去": { upright: "潔く手放した経験がありました。", reversed: "終わるべきものに執着していました。" }, "現在": { upright: "執着を捨てれば新しい種が芽吹きます。", reversed: "変化を恐れ、古いパターンから抜け出せません。" }, "未来": { upright: "大きな再生が始まります。", reversed: "リセットしきれずモヤモヤが続くかも。" } },
+      14: { "過去": { upright: "状況をうまく調和させていました。", reversed: "不摂生や不和に悩まされた時期でした。" }, "現在": { upright: "バランス感覚が重要。流れに任せて。", reversed: "消耗が激しい時。自分を失わないで。" }, "未来": { upright: "心身の調和が取れた日々が続きます。", reversed: "意見がまとまらず、混乱する予感。" } },
+      15: { "過去": { upright: "依存的な状況に囚われていたようです。", reversed: "悪い習慣から抜け出した経験がありました。" }, "現在": { upright: "誘惑や執着に注意。再確認して。", reversed: "ようやく目が覚め、自分を取り戻せます。" }, "未来": { upright: "解放されるチャンスが来ます。", reversed: "欲望に溺れる危険。冷静な対処を。" } },
+      16: { "過去": { upright: "突然の衝撃で価値観が崩れ去りました。", reversed: "崩壊寸前の状況に耐え続けていました。" }, "現在": { upright: "再生のための必要な破壊が起きています。", reversed: "不穏な空気。手遅れになる前に修正を。" }, "未来": { upright: "古い殻を破り、真実が見えてきます。", reversed: "トラブルが長引く。じわじわ深刻化の恐れ。" } },
+      17: { "過去": { upright: "希望を見出し、理想へ歩んだ時期でした。", reversed: "高すぎる理想に絶望していました。" }, "現在": { upright: "希望の光が見えています。自分を信じて。", reversed: "現実とのギャップに苦しむかも。一歩ずつ。" }, "未来": { upright: "願いが叶う兆し。平和な時へ。", reversed: "期待外れに終わる暗示。現実的視点を。" } },
+      18: { "過去": { upright: "不安と戦っていた時期でした。", reversed: "混乱が解消され真相が見えた時期でした。" }, "現在": { upright: "今は霧の中。不安を受け入れて。", reversed: "不安が解消されます。事実を重視して。" }, "未来": { upright: "霧が晴れ、本音が見えてくるでしょう。", reversed: "欺瞞が発覚するかも。約束には注意。" } },
+      19: { "過去": { upright: "子供のような喜びを感じていました。", reversed: "慢心や過信で影が差していました。" }, "現在": { upright: "絶好調！あなたの魅力が輝きます。", reversed: "エネルギー切れ注意。成果が半減するかも。" }, "未来": { upright: "最高の成功と幸福が待っています。", reversed: "明るい兆しはあるが、完了まで時間が。" } },
+      20: { "過去": { upright: "過去の努力が報われた時期でした。", reversed: "過ちを悔やみ、機会を逃していました。" }, "現在": { upright: "決断の時。新しいステージへ。", reversed: "決断を先送りしていませんか？今決めて。" }, "未来": { upright: "復活のチャンスが届きます。", reversed: "期待していた復活がないかも。今は待機。" } },
+      21: { "過去": { upright: "最高の達成感を味わった記憶があります。", reversed: "あと一歩で未完に終わっていました。" }, "現在": { upright: "完成の時。調和を感じて。", reversed: "中途半端。足りないピースを探して。" }, "未来": { upright: "理想郷に到達できるでしょう。", reversed: "スランプ気味。現状の調和を大切に。" } }
+    };
+
+    let decks = [[], [], []];
+    let cardResults = [null, null, null];
+    const specialEffects = { 13: { color: "#4a0000", shadow: "red", shake: true }, 16: { color: "#2d2d2d", shadow: "orange", shake: true }, 15: { color: "#1a0033", shadow: "purple", shake: true }, 19: { color: "#3e3e00", shadow: "gold", shake: false }, 21: { color: "#002b36", shadow: "cyan", shake: false } };
+
+    function shuffle(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } }
+    function setupDecks() { for (let d = 0; d < 3; d++) { let deck = [...Array(22).keys()]; shuffle(deck); decks[d] = deck; } }
+
+    function revealCard(element, idx, label) {
+      const inner = element.querySelector('.card-inner');
+      if (!cardResults[idx]) {
+        const num = decks[idx][0];
+        const isRev = Math.random() > 0.5;
+        cardResults[idx] = { num, isRev, label };
+        inner.querySelector('.card-number').textContent = `No.${num}`;
+        inner.querySelector('.card-name').textContent = isRev ? `${tarotData[num]}\n(逆位置)` : tarotData[num];
+        applySpecialEffect(num);
+        if (isRev) { inner.classList.add('upside-down'); inner.classList.add('is-flipped'); } else { inner.classList.add('is-flipped'); }
+      }
+      displayMessage(cardResults[idx]);
+    }
+
+    function applySpecialEffect(num) {
+      const effect = specialEffects[num];
+      if (!effect) { document.body.style.backgroundColor = "#1a1a2e"; document.body.style.boxShadow = "none"; return; }
+      document.body.style.transition = "background-color 2s ease";
+      document.body.style.backgroundColor = effect.color;
+      document.body.style.boxShadow = `inset 0 0 100px ${effect.shadow}`;
+      if (effect.shake) { document.body.animate([{ transform: 'translate(1px, 1px)' }, { transform: 'translate(-1px, -2px)' }, { transform: 'translate(0px, 0px)' }], { duration: 500, iterations: 1 }); }
+    }
+
+    function displayMessage(result) {
+      const area = document.getElementById('message-area');
+      const title = document.getElementById('m-title');
+      const text = document.getElementById('m-text');
+      area.classList.remove('show');
+      setTimeout(() => {
+        const status = result.isRev ? 'reversed' : 'upright';
+        title.textContent = `【${result.label}】${tarotData[result.num]} ${result.isRev ? "（逆位置）" : "（正位置）"}`;
+        text.textContent = tarotMeanings[result.num][result.label][status];
+        area.classList.add('show');
+        applySpecialEffect(result.num);
+      }, 500);
+    }
+    setupDecks();
+  </script>
+</body>
+</html>
